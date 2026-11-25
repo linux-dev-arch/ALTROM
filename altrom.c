@@ -1,3 +1,4 @@
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include "defines.h"
@@ -20,6 +21,22 @@
 #include "menu.c"
 #include "rtc.h"
 #include "rtc.c"
+#include "audio.c"
+//#include "lcd_dma.c"
+void load_ram_stub(void){
+	sd_init();
+	fat_mount();
+	int size1= load_file("/ALTROM/ram_stub.bin",0x003D8200);
+	int size2= load_file("/ALTROM/app_stub.bin",0x003D6200);
+	if(size1<0||size2<0){
+		fb_clear(COL_BLACK);
+		audio_tone(22,7,100);
+		draw_string8(10,120,"Failed to load stub",COL_RED,COL_BLACK,0,0);
+		fb_flush();
+		delay_ms(500);
+	}
+}
+
 //#include "rtc_test.c"
 //#include "flash.c"
 //#include "flash_test.c"
@@ -31,20 +48,23 @@ void entry_main(void){
         int brightness=4;
         init();
 	watchdog_init(5);
+	PMU_SetPWRKEYLongPressFunction(1,1);
 	timer_init();
         lcd_init();
+	lcd_dma_init();
 	sd_init();
 	battery_init();
         backlight(brightness);
-	//flash_rehearsal();
 	if(KP_ZERO!=0){
 		Force_Battery_Power_Hold();
 	}
+	audio_init();
 	fb_clear(COL_BLACK);
 	//psram_test();
 	fb_flush();
+	load_ram_stub();
 	//file_mgr();
-	//RTC_Initialize();
+	RTC_Initialize();
 	//rtc_test();
         menu();
 }

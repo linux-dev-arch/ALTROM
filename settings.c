@@ -6,7 +6,7 @@ void brightness_change(void)
 	fb_clear(COL_BLACK);
 	draw_string8(10, 130, "BRIGHTNESS", COL_GREEN, COL_BLACK, 0, 0);
 	draw_string8(10, 160, "UP/DOWN TO CHANGE", COL_GREEN, COL_BLACK, 0, 0);
-	draw_string8(10, 190, "RIGHT TO EXIT", COL_GREEN, COL_BLACK, 0, 0);
+	draw_string8(10, 190, "LEFT TO EXIT", COL_GREEN, COL_BLACK, 0, 0);
 	draw_string8(10,220,"LEVEL:",COL_GREEN,COL_BLACK,0,0);
         draw_int(75, 220, bright, COL_GREEN, COL_BLACK);
         fb_flush();

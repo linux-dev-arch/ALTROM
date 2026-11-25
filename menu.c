@@ -162,6 +162,7 @@ void menu(void){
 				fb_clear(BG_COL);
 				draw_string12(10, 10,"Powering OFF...",MENU_COL,BG_COL,0,5);
 				fb_flush();
+				Release_Battery_Power_Hold();
 				for(;;){}
 			}
 		}

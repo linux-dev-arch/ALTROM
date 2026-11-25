@@ -266,6 +266,23 @@ void file_mgr(void)
                                         fb_flush();
                                 }
 			}
+			else if (has_ext(entries[selected].name, "APP")) {
+    				char path[128];
+				fb_clear(COL_BLACK);
+				draw_string8(70,120,"Running App",COL_TEAL,COL_BLACK,0,0);
+    				fb_flush();
+				make_path(path, current_path, entries[selected].name);
+
+    				char *mailbox = (char *)0x003D6100;
+    				int i = 0;
+    				while (path[i] && i < 127) {
+        				mailbox[i] = path[i];
+        				i++;
+			    	}
+				mailbox[i] = '\0';
+
+    				((void (*)(char *))0x003D6200)(mailbox);
+			}
 		}
 	    }
         }
