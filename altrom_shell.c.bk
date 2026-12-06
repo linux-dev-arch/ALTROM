@@ -1,0 +1,334 @@
+#define SHELL_INPUT_SIZE 128
+#define SHELL_TX_SIZE    512
+#define MAX_ARGS 8
+
+static char input[SHELL_INPUT_SIZE];
+static int input_len = 0;
+static int input_overflow = 0;
+static int skip_lf = 0;
+
+/* USB transmit ring buffer */
+static char tx_buffer[SHELL_TX_SIZE];
+static unsigned int tx_head = 0;
+static unsigned int tx_tail = 0;
+
+/* -------------------------------------------------- */
+/* Output                                               */
+/* -------------------------------------------------- */
+
+static void shell_putc(char c)
+{
+    unsigned int next = (tx_head + 1) % SHELL_TX_SIZE;
+
+    if (next == tx_tail)
+        return; /* Queue full */
+
+    tx_buffer[tx_head] = c;
+    tx_head = next;
+}
+
+static void shell_write(const char *s)
+{
+    while (*s)
+        shell_putc(*s++);
+}
+
+static void shell_flush_tx(void)
+{
+    unsigned int available;
+    int sent;
+
+    if (tx_head == tx_tail)
+        return;
+
+    if (tx_head > tx_tail)
+        available = tx_head - tx_tail;
+    else
+        available = SHELL_TX_SIZE - tx_tail;
+
+    sent = usb_write(&tx_buffer[tx_tail], available);
+
+    if (sent > 0) {
+        if ((unsigned int)sent > available)
+            sent = available;
+
+        tx_tail = (tx_tail + sent) % SHELL_TX_SIZE;
+    }
+}
+
+/* -------------------------------------------------- */
+/* String helpers                                       */
+/* -------------------------------------------------- */
+
+static int parse_args(char *args, char *argv[])
+{
+    int argc = 0;
+
+    while (*args && argc < MAX_ARGS) {
+
+        /* Skip whitespace */
+        while (*args == ' ' || *args == '\t')
+            args++;
+
+        if (!*args)
+            break;
+
+        /* Save pointer to argument */
+        argv[argc++] = args;
+
+        /* Find end of argument */
+        while (*args && *args != ' ' && *args != '\t')
+            args++;
+
+        /* Terminate argument */
+        if (*args)
+            *args++ = '\0';
+    }
+
+    return argc;
+}
+
+static int str_equal(const char *a, const char *b)
+{
+    while (*a && *b) {
+        if (*a != *b)
+            return 0;
+
+        a++;
+        b++;
+    }
+
+    return *a == *b;
+}
+
+static char *skip_spaces(char *s)
+{
+    while (*s == ' ' || *s == '\t')
+        s++;
+
+    return s;
+}
+
+/* -------------------------------------------------- */
+/* Shell commands                                       */
+/* -------------------------------------------------- */
+
+static void shell_help(void)
+{
+    shell_write("\r\nAvailable commands:\r\n");
+    shell_write("  help       Show this help\r\n");
+    shell_write("  echo       Print text\r\n");
+    shell_write("  clear      Clear terminal\r\n");
+    shell_write("  kp_led     Toggle the Keypad led\r\n");
+    shell_write("  peek       peek a memory address\r\n");
+    shell_write("  poweroff   Poweroff the device\r\n");
+    shell_write("  about      ALTROM information\r\n");
+}
+
+static void shell_execute(char *line)
+{
+    char *cmd;
+    char *args;
+
+    line = skip_spaces(line);
+
+    if (!*line)
+        return;
+
+    cmd = line;
+
+    while (*line && *line != ' ' && *line != '\t')
+        line++;
+
+    if (*line) {
+        *line++ = '\0';
+        args = skip_spaces(line);
+    } else {
+        args = line;
+    }
+    char *argv[MAX_ARGS];
+
+    int argc = parse_args(args, argv);
+    /* Remove trailing spaces 
+    int len = 0;
+
+    while (args[len])
+        len++;
+
+    while (len > 0 &&
+           (args[len - 1] == ' ' || args[len - 1] == '\t')) {
+        args[--len] = '\0';
+    }
+    */
+
+    if (str_equal(cmd, "help") || str_equal(cmd, "?")) {
+        shell_help();
+    }
+    else if (str_equal(cmd, "echo")) {
+        shell_write(args);
+        shell_write("\r\n");
+    }
+    else if (str_equal(cmd, "clear")) {
+        shell_write("\x1B[2J\x1B[H");
+    }
+    else if (str_equal(cmd, "about")) {
+        shell_write("ALTROM Lite Shell\r\n");
+        shell_write("Running over USB CDC ACM\r\n");
+    }
+    else if (str_equal(cmd,"poweroff")){
+        shell_write("powering off...");
+	Release_Battery_Power_Hold();
+        for(;;){}
+    }
+    else if (str_equal(cmd,"kp_led")){
+        if(str_equal(args,"on"))
+            KP_BL = KP_BL_ON;
+	else if(str_equal(args,"off"))
+            KP_BL = KP_BL_OFF;
+	else
+            shell_write("kp_led <on/off>\r\n");
+    }
+    else if (str_equal(cmd,"peek")){
+        int64_t addr = parse_hex(args);
+        if(addr == -1)
+        	shell_write("peek <Addr in hex>\r\n");
+	else{
+		uint8_t value = *(volatile uint8_t *)addr;
+		shell_write(hex_str(value));
+                shell_write("\r\n");
+	}
+    }
+    else if (str_equal(cmd,"poke")){
+	if(argc == 2){
+            int64_t addr = parse_hex(argv[1]);
+            int64_t value = parse_hex(argv[0]);
+            if(addr == -1 || value==-1)
+                    shell_write("poke <value in hex> <Addr in hex>\r\n");
+            else{
+                    *(volatile uint8_t *)addr=value;
+                    shell_write("\r\n");
+            }
+	}
+	else{
+            shell_write("poke <value in hex> <Addr in hex>\r\n");
+        }
+    }
+    else {
+        shell_write("Unknown command: ");
+        shell_write(cmd);
+        shell_write("\r\nType 'help' for commands.\r\n");
+    }
+}
+
+/* -------------------------------------------------- */
+/* Input                                                */
+/* -------------------------------------------------- */
+
+static void shell_prompt(void)
+{
+    shell_write("ALTROM# ");
+}
+
+static void shell_newline(void)
+{
+    shell_write("\r\n");
+
+    if (input_overflow) {
+        shell_write("Error: input line too long.\r\n");
+    } else {
+        input[input_len] = '\0';
+        shell_execute(input);
+    }
+
+    input_len = 0;
+    input_overflow = 0;
+
+    shell_prompt();
+}
+
+static void shell_input_char(char c)
+{
+    /* Handle CRLF without processing two newlines */
+    if (skip_lf) {
+        skip_lf = 0;
+
+        if (c == '\n')
+            return;
+    }
+
+    if (c == '\r') {
+        skip_lf = 1;
+        shell_newline();
+        return;
+    }
+
+    if (c == '\n') {
+        shell_newline();
+        return;
+    }
+
+    /* Ctrl+C: cancel current line */
+    if (c == 3) {
+        shell_write("^C\r\n");
+
+        input_len = 0;
+        input_overflow = 0;
+
+        shell_prompt();
+        return;
+    }
+
+    /* Backspace and Delete */
+    if (c == 8 || c == 127) {
+        if (input_len > 0) {
+            input_len--;
+            input_overflow = 0;
+            shell_write("\b \b");
+        }
+        return;
+    }
+
+    /* Ignore other control characters */
+    if ((unsigned char)c < 32)
+        return;
+
+    if (input_len < SHELL_INPUT_SIZE - 1 &&
+        !input_overflow) {
+
+        input[input_len++] = c;
+        shell_putc(c);
+    }
+    else {
+        input_overflow = 1;
+    }
+}
+
+/* -------------------------------------------------- */
+/* Main shell loop                                      */
+/* -------------------------------------------------- */
+
+void altrom_shell_run(void)
+{
+    shell_write("\r\n");
+    shell_write("================================\r\n");
+    shell_write("       ALTROM USB SHELL\r\n");
+    shell_write("================================\r\n");
+    shell_write("Type 'help' for commands.\r\n\r\n");
+
+    shell_prompt();
+
+    while (1) {
+        uint8_t c;
+
+        watchdog_feed();
+        usb_poll();
+
+        /* Process one received byte */
+        if (usb_read(&c, 1) > 0)
+            shell_input_char((char)c);
+
+        /* Attempt to transmit pending output */
+        shell_flush_tx();
+    }
+}
+

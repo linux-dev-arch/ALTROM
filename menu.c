@@ -103,6 +103,7 @@ void menu(void){
 	fb_flush();
 	KP_BL=KP_BL_ON;
 	for(;;){
+		usb_poll();
 		watchdog_feed();
 		fb_clear(BG_COL);
 		draw_string12(80, 10,"ALTROM",BG_COL,MENU_COL,0,5);

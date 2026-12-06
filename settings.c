@@ -4,11 +4,11 @@ void brightness_change(void)
     for (;;) {
 	watchdog_feed();
 	fb_clear(COL_BLACK);
-	draw_string8(10, 130, "BRIGHTNESS", COL_GREEN, COL_BLACK, 0, 0);
-	draw_string8(10, 160, "UP/DOWN TO CHANGE", COL_GREEN, COL_BLACK, 0, 0);
-	draw_string8(10, 190, "LEFT TO EXIT", COL_GREEN, COL_BLACK, 0, 0);
-	draw_string8(10,220,"LEVEL:",COL_GREEN,COL_BLACK,0,0);
-        draw_int(75, 220, bright, COL_GREEN, COL_BLACK);
+	draw_string8(10, 10, "BRIGHTNESS", UI_TEXT, COL_BLACK, 0, 0);
+	draw_string8(10, 40, "UP/DOWN TO CHANGE", UI_TEXT, COL_BLACK, 0, 0);
+	draw_string8(10, 70, "LEFT TO EXIT", UI_TEXT, COL_BLACK, 0, 0);
+	draw_string8(10,120,"LEVEL:", UI_TEXT,COL_BLACK,0,0);
+        draw_int(75, 120, bright, UI_TEXT, COL_BLACK);
         fb_flush();
 
         if (KP_CENTER_UP == 0) {

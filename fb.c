@@ -112,3 +112,40 @@ void fb_rect_outline(int x, int y, int width, int height,
         fb_pixel(x + width - 1, y + py, color);
     }
 }
+
+void fb_round_rect_outline(int x, int y, int w, int h, int r, uint16_t color)
+{
+    if (w <= 0 || h <= 0)
+        return;
+
+    if (r < 0) r = 0;
+    if (r > w / 2) r = w / 2;
+    if (r > h / 2) r = h / 2;
+
+    /* Straight edges */
+    for (int i = x + r; i < x + w - r; i++) {
+        fb_pixel(i, y, color);
+        fb_pixel(i, y + h - 1, color);
+    }
+
+    for (int i = y + r; i < y + h - r; i++) {
+        fb_pixel(x, i, color);
+        fb_pixel(x + w - 1, i, color);
+    }
+
+    /* Rounded corners */
+    int rr = r * r;
+
+    for (int dy = 0; dy <= r; dy++) {
+        for (int dx = 0; dx <= r; dx++) {
+            int d = dx * dx + dy * dy;
+
+            if (d >= rr - r && d <= rr + r) {
+                fb_pixel(x + r - dx,     y + r - dy,     color);
+                fb_pixel(x + w - r - 1 + dx, y + r - dy,     color);
+                fb_pixel(x + r - dx,     y + h - r - 1 + dy, color);
+                fb_pixel(x + w - r - 1 + dx, y + h - r - 1 + dy, color);
+            }
+        }
+    }
+}

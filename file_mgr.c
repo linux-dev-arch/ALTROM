@@ -161,11 +161,11 @@ void fm_refresh(void)
             continue;
 
         draw_int8(4, 20 + entry_count * 14,
-                 entry_count, COL_GREEN, COL_BLACK);
+                 entry_count, UI_TEXT, COL_BLACK);
 
         draw_string8(30, 20 + entry_count * 14,
                      entries[entry_count].name,
-                     COL_WHITE, COL_BLACK, 0, 0);
+                     UI_TEXT, COL_BLACK, 0, 0);
 
         entry_count++;
     }
@@ -202,7 +202,7 @@ void file_mgr(void)
         fm_refresh();
 
         draw_string8(4, 300, "NUMBER: SELECT",
-                     COL_WHITE, COL_BLACK, 0, 0);
+                     UI_TEXT, COL_BLACK, 0, 0);
 
         fb_flush();
 
@@ -269,7 +269,7 @@ void file_mgr(void)
 			else if (has_ext(entries[selected].name, "APP")) {
     				char path[128];
 				fb_clear(COL_BLACK);
-				draw_string8(70,120,"Running App",COL_TEAL,COL_BLACK,0,0);
+				draw_string8(70,120,"Running App",UI_TEXT,COL_BLACK,0,0);
     				fb_flush();
 				make_path(path, current_path, entries[selected].name);
 

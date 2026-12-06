@@ -6,6 +6,7 @@
 #include "divmod.c"
 #include "init_hw.c"
 #include "gpt.c"
+#include "usb_driver.c"
 #include "helpers.c"
 #include "lcd.c"
 #include "fb.c"
@@ -15,6 +16,7 @@
 #include "sd.c"
 #include "fat.c"
 #include "battery.c"
+
 #include "settings.c"
 #include "apps.c"
 #include "bat.c"
@@ -22,7 +24,8 @@
 #include "rtc.h"
 #include "rtc.c"
 #include "audio.c"
-//#include "lcd_dma.c"
+#include "bitmap.c"
+#include "launcher.c"
 void load_ram_stub(void){
 	sd_init();
 	fat_mount();
@@ -51,7 +54,7 @@ void entry_main(void){
 	PMU_SetPWRKEYLongPressFunction(1,1);
 	timer_init();
         lcd_init();
-	lcd_dma_init();
+	//lcd_dma_init();
 	sd_init();
 	battery_init();
         backlight(brightness);
@@ -66,5 +69,17 @@ void entry_main(void){
 	//file_mgr();
 	RTC_Initialize();
 	//rtc_test();
-        menu();
+	usb_init();
+	if(!KP_RIGHT){
+		//debug logging mode
+		uart_print("Booted Altrom!\r\nLoading Menu\r\n");
+		draw_string12(10,160,"USB LOGS ENABLED",COL_GREEN,COL_BLACK,0,0);
+		fb_flush();
+		wait_poll();
+	}
+	//draw_bmp("/ALTROM/ICONS/GPU.BMP", 10, 20, 60,60);
+	fb_flush();
+	delay_ms(1000);
+	launcher();
+	//menu();
 }

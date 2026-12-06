@@ -1,6 +1,28 @@
 void reboot(void){
 	WDT_TIMER=WDT_RST;
 }
+
+void wait_poll(void){
+	while (usb_log_pending()) {
+		usb_poll();
+		watchdog_feed();
+	}
+}
+
+void run_app(char path[])
+{
+    volatile char *mailbox = (volatile char *)0x003D6100;
+
+    int i = 0;
+    while (path[i] && i < 255) {
+        mailbox[i] = path[i];
+        i++;
+    }
+    mailbox[i] = '\0';
+
+    ((void (*)(char *))0x003D6200)((char *)mailbox);
+}
+
 void sleep(unsigned int clk)
 {	//do nothing for clk cycles
     volatile unsigned int i;
@@ -146,14 +168,46 @@ int kp_read_int(void)
 		return -1;
     }
 }
-void kp_blink(uint32_t cycles){
-        for(;;){
+void kp_blink(uint32_t delay,uint32_t times){
+        for(int i=0;i<times;i++){
                 KP_BL_set(KP_BL_ON);
-                sleep(cycles);
+                delay_ms(delay);
                 KP_BL_set(KP_BL_OFF);
-                sleep(cycles);
-                if(KP_OK==0){
-                        break;
-                }
+                delay_ms(delay);
         }
+}
+
+int64_t parse_hex(const char *s)
+{
+	uint32_t v = 0;
+	int n = 0;
+
+	if (s[0] != '0' || (s[1] != 'x' && s[1] != 'X')) return -1;
+	for (s += 2; *s; s++, n++) {
+		char c = *s;
+		uint32_t d;
+
+		if (c >= '0' && c <= '9')      d = c - '0';
+		else if (c >= 'a' && c <= 'f') d = c - 'a' + 10;
+		else if (c >= 'A' && c <= 'F') d = c - 'A' + 10;
+		else return -1;
+		if (n >= 8) return -1;
+		v = (v << 4) | d;
+	}
+	return n ? (int64_t)v : -1;
+}
+
+const char *hex_str(uint32_t v)
+{
+	static const char d[] = "0123456789ABCDEF";
+	static char buf[11];
+	int shift = 28, n = 0;
+
+	while (shift > 0 && !((v >> shift) & 0xF)) shift -= 4;   /* skip leading zeros */
+	buf[n++] = '0';
+	buf[n++] = 'x';
+	for (; shift >= 0; shift -= 4)
+		buf[n++] = d[(v >> shift) & 0xF];
+	buf[n] = 0;
+	return buf;
 }

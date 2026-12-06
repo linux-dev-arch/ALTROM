@@ -104,7 +104,6 @@ static int fat_bpb(const uint8_t *b, uint32_t part)
 	return FAT_OK;
 }
 
-/*
 int fat_mount(void)
 {
 	uint8_t *b = FAT_SECBUF;
@@ -116,10 +115,10 @@ int fat_mount(void)
 	if (sd_read_block(0, b)) return FAT_E_IO;
 	if (fat_le16(b + 510) != 0xAA55) return FAT_E_BADFS;
 
-	r = fat_bpb(b, 0);                 // bare FAT volume?
+	r = fat_bpb(b, 0);                 /* bare FAT volume? */
 	if (r == FAT_OK || r == FAT_E_FAT12) return r;
 
-	for (i = 0; i < 4; i++) {          // otherwise: first FAT partition in the MBR 
+	for (i = 0; i < 4; i++) {          /* otherwise: first FAT partition in the MBR */
 		uint8_t t = b[446 + i * 16 + 4];
 		if (t == 0x0B || t == 0x0C || t == 0x04 || t == 0x06 || t == 0x0E) break;
 	}
@@ -130,58 +129,7 @@ int fat_mount(void)
 	if (fat_le16(b + 510) != 0xAA55) return FAT_E_BADFS;
 	return fat_bpb(b, part);
 }
-*/
 
-int fat_mount(void)
-{
-    uint8_t *b = FAT_SECBUF;
-    uint32_t part = 0;
-    int r, i;
-
-    /* Invalidate old filesystem state */
-    fat_t32 = 0;
-    fat_shift = 0;
-    fat_fat = 0;
-    fat_data = 0;
-    fat_root = 0;
-    fat_root_lba = 0;
-    fat_root_secs = 0;
-
-    fat_fcache = 0xFFFFFFFFu;
-    fat_dcache = 0xFFFFFFFFu;
-
-    if (sd_read_block(0, b))
-        return FAT_E_IO;
-
-    if (fat_le16(b + 510) != 0xAA55)
-        return FAT_E_BADFS;
-
-    r = fat_bpb(b, 0);
-
-    if (r == FAT_OK || r == FAT_E_FAT12)
-        return r;
-
-    for (i = 0; i < 4; i++) {
-        uint8_t t = b[446 + i * 16 + 4];
-
-        if (t == 0x0B || t == 0x0C ||
-            t == 0x04 || t == 0x06 || t == 0x0E)
-            break;
-    }
-
-    if (i == 4)
-        return FAT_E_NOPART;
-
-    part = fat_le32(b + 446 + i * 16 + 8);
-
-    if (sd_read_block(part, b))
-        return FAT_E_IO;
-
-    if (fat_le16(b + 510) != 0xAA55)
-        return FAT_E_BADFS;
-
-    return fat_bpb(b, part);
-}
 static uint32_t fat_clus_lba(uint32_t c) { return fat_data + ((c - 2) << fat_shift); }
 
 static int fat_valid(uint32_t c) { return c >= 2 && c < (fat_t32 ? 0x0FFFFFF0u : 0xFFF0u); }

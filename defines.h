@@ -4,6 +4,11 @@
 
 //KEYPAD STUFF
 
+#define UI_BG       0x10A2
+#define UI_TEXT     0xEF1E
+#define UI_ACCENT   0xB5BC
+
+
 #define KP_BL (*(volatile uint32_t *) (0xA0700000 + 0x0C80))
 #define KP_BL_ON 3
 #define KP_BL_OFF 0

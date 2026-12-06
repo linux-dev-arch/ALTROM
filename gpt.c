@@ -20,6 +20,7 @@
 #ifndef GPT_BASE_ADDR
 #define GPT_BASE_ADDR 0xA00C0000
 #endif
+#define TIMER_MILLIS 1
 #ifndef GPT4_DAT
 #define GPT_REG(off) (*(volatile uint32_t *)(GPT_BASE_ADDR + (off)))
 #define GPT1_CON   GPT_REG(0x00)

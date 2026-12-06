@@ -144,8 +144,8 @@ disasm: $(ELF)
 
 run: $(BIN)
 	sudo ../mtk_dump connect simple_da bins/payload.bin 0x70008000
-	echo "Uploading OS in 3 seconds"
-	sleep 3
+	echo "Uploading OS in 2 seconds"
+	sleep 2
 	sudo ../mtk_dump connect simple_da $(BIN) $(LOAD_ADDR)
 
 send_psram:
