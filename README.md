@@ -50,6 +50,7 @@ This is an alternative operating system for the nokia 130 music (MT6261).
 ```
 make NAME=altrom_lite run LTO=1
 ```
+* Unplug and replug the device from USB and open the serial monitor.
 ## How To Build From Source
 * Download this Github Repo.
 * Note:You must have arm-none-eabi toolchain and clang installed!
