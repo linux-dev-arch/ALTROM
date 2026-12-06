@@ -19,7 +19,7 @@ This is an alternative operating system for the nokia 130 music (MT6261).
 * press # to put to sleep and press it again to wake it up.
 * settings lets you change brightness
 * the file manager is navigated by typing the number of the selection and pressing "OK"
-* exit file manager by holding "right key" and "OK"
+* exit file manager by pressing the "left key".
 * you can load apps by selecting file and holding right.
 * you can execute apps by running "execute app" from the menu.
 * DO NOT run "execute app" IF YOU HAVE NOT LOADED AN APP.DOING SO CAN CAUSE THE SYSTEM TO CRASH.
