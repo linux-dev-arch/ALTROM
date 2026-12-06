@@ -26,7 +26,7 @@ This is an alternative operating system for the nokia 130 music (MT6261).
 
 ## How to Run?
 * You will need a gnu/linux based operating system.
-* Download altrom.bin from <a href="https://github.com/linux-dev-arch/ALTROM/releases">releases</a> or build it using <a href=https://github.com/linux-dev-arch/ALTROM#how-to-run>build instructions</a>.
+* Download altrom.bin from <a href="https://github.com/linux-dev-arch/ALTROM/releases">releases</a> or build it using <a href=https://github.com/linux-dev-arch/ALTROM#how-to-build-from-source>build instructions</a>.
 * Download mediatek-flash tool from <a href="https://github.com/ilyakurdyukov/mediatek_flash">here</a>.
 * Copy the Altrom repo to the top folder of the flash tool repo.
 * Now if you have a fully supported device go ahead with <a href=https://github.com/linux-dev-arch/ALTROM#altrom-1>ALTROM</a>
