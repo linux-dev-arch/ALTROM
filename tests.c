@@ -13,7 +13,7 @@ volatile uint32_t *psram = (volatile uint32_t *)0x00000000;
 		sleep(100000);
 	}
 	else{
-		kp_blink(100000);
+		kp_blink(100,30);
 		for(;;){}
 }
 }

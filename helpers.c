@@ -1,14 +1,14 @@
 void reboot(void){
 	WDT_TIMER=WDT_RST;
 }
-
+/*
 void wait_poll(void){
 	while (usb_log_pending()) {
 		usb_poll();
 		watchdog_feed();
 	}
 }
-
+*/
 void run_app(char path[])
 {
     volatile char *mailbox = (volatile char *)0x003D6100;
@@ -47,7 +47,7 @@ void jump(uint32_t addr)
     );
 }
 void exec_app(){
-	jump(0x00000000);
+	jump(0x00000400);//1kb
 }
 void PMU_DisableUSBDLMode(void)
 {
@@ -168,6 +168,7 @@ int kp_read_int(void)
 		return -1;
     }
 }
+/*
 void kp_blink(uint32_t delay,uint32_t times){
         for(int i=0;i<times;i++){
                 KP_BL_set(KP_BL_ON);
@@ -176,7 +177,7 @@ void kp_blink(uint32_t delay,uint32_t times){
                 delay_ms(delay);
         }
 }
-
+*/
 int64_t parse_hex(const char *s)
 {
 	uint32_t v = 0;

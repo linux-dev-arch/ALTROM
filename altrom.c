@@ -8,6 +8,7 @@
 #include "gpt.c"
 #include "usb_driver.c"
 #include "helpers.c"
+#include "other_helpers.c"
 #include "lcd.c"
 #include "fb.c"
 #include "fonts.c"
@@ -16,7 +17,7 @@
 #include "sd.c"
 #include "fat.c"
 #include "battery.c"
-
+#include "irq.c"
 #include "settings.c"
 #include "apps.c"
 #include "bat.c"
@@ -25,6 +26,7 @@
 #include "rtc.c"
 #include "audio.c"
 #include "bitmap.c"
+#include "torch.c"
 #include "launcher.c"
 void load_ram_stub(void){
 	sd_init();
@@ -39,8 +41,7 @@ void load_ram_stub(void){
 		delay_ms(500);
 	}
 }
-
-//#include "rtc_test.c"
+//include "rtc_test.c"
 //#include "flash.c"
 //#include "flash_test.c"
 
@@ -56,6 +57,7 @@ void entry_main(void){
         lcd_init();
 	//lcd_dma_init();
 	sd_init();
+	torch_init();
 	battery_init();
         backlight(brightness);
 	if(KP_ZERO!=0){
@@ -79,7 +81,6 @@ void entry_main(void){
 	}
 	//draw_bmp("/ALTROM/ICONS/GPU.BMP", 10, 20, 60,60);
 	fb_flush();
-	delay_ms(1000);
 	launcher();
 	//menu();
 }

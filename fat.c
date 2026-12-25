@@ -296,6 +296,9 @@ int fat_read(fat_file_t *f, void *dst, uint32_t len)
 	if (len > f->size - f->pos) len = f->size - f->pos;
 
 	while (len) {
+		#ifdef WDT
+		watchdog_feed();
+		#endif
 		uint32_t so, n, i;
 
 		if (f->coff == csize) {

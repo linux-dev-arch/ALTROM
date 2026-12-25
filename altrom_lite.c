@@ -8,11 +8,12 @@
 #include "gpt.c"
 #include "usb_driver.c"
 #include "helpers.c"
+#include "other_helpers.c"
 #define SD_NO_TEST
 #define FAT_NO_UI
 
-#define SD_SUPPORT
-
+#define SD_SUPPORT //enable sd support
+#define WDT
 #ifdef SD_SUPPORT
 #include "sd.c"
 #include "fat.c"
@@ -31,9 +32,6 @@ void entry_main(){
         watchdog_init(5);
         PMU_SetPWRKEYLongPressFunction(1,1);
         timer_init();
-#ifdef SD_SUPPORT
-	sd_init();
-#endif
         battery_init();
         if(KP_ZERO!=0){
                 Force_Battery_Power_Hold();
@@ -54,6 +52,9 @@ void entry_main(){
 	if(fs_init()!=0){
 		kp_blink(1000,30);
 	}
+	//if(!fat_mount()){
+	//	kp_blink(100,30);
+	//}
 #endif
 	altrom_shell_run();
 }

@@ -4,9 +4,23 @@
 
 //KEYPAD STUFF
 
-#define UI_BG       0x10A2
-#define UI_TEXT     0xEF1E
-#define UI_ACCENT   0xB5BC
+//#define UI_BG       0x2103//0x10A2
+//#define UI_TEXT     0xfce0//0xEF1E
+//#define UI_ACCENT   0xfce0//0xB5BC
+//#define UI_BG     0x0883  // #08111E - Midnight Glacier
+//#define UI_TEXT   0xF7DF  // #F0F8FF - Alice White
+//#define UI_ACCENT 0x2DBE  // #29B6F6 - Saturated Glacier Blue
+
+//#define UI_BG     0x0883  // #081018 - Deep Arctic Black (counters TFT backlight bleed)
+//#define UI_TEXT   0xFFFF  // #FFFFFF - Pure White (maximum subpixel sharpness)
+//#define UI_ACCENT 0x073F  // #00E5FF - Electric Ice Cyan (zero red channel = max saturation)
+//#define UI_BG     0x0081  // #06100A - Deep Forest Black
+//#define UI_TEXT   0xEFFE  // #E8FFF0 - Mint-Tinted White
+//#define UI_ACCENT 0x072E  // #00E676 - Vivid Emerald Green
+
+#define UI_BG     0x0081  // #06100D - Deep Jade-Black
+#define UI_TEXT   0xEFFF  // #ECFFF8 - Crisp Mint-White
+#define UI_ACCENT 0x07F5  // #00FFAA - Electric Seafoam Mint
 
 
 #define KP_BL (*(volatile uint32_t *) (0xA0700000 + 0x0C80))

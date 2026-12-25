@@ -142,14 +142,14 @@ void fm_refresh(void)
 
     entry_count = 0;
 
-    fb_clear(COL_BLACK);
+    fb_clear(UI_BG);
 
     draw_string8(4, 2, current_path,
-                 COL_WHITE, COL_BLACK, 0, 0);
+                 COL_WHITE, UI_BG, 0, 0);
 
     if (fat_opendir(&dir, current_path) != FAT_OK) {
         draw_string8(4, 20, "DIR OPEN FAILED",
-                     COL_RED, COL_BLACK, 0, 0);
+                     COL_RED, UI_BG, 0, 0);
         fb_flush();
         return;
     }
@@ -161,11 +161,11 @@ void fm_refresh(void)
             continue;
 
         draw_int8(4, 20 + entry_count * 14,
-                 entry_count, UI_TEXT, COL_BLACK);
+                 entry_count, UI_TEXT, UI_BG);
 
         draw_string8(30, 20 + entry_count * 14,
                      entries[entry_count].name,
-                     UI_TEXT, COL_BLACK, 0, 0);
+                     UI_TEXT, UI_BG, 0, 0);
 
         entry_count++;
     }
@@ -180,17 +180,17 @@ void file_mgr(void)
     int selected;
     int r = sd_init();
     if (r != 0) {
-        fb_clear(COL_BLACK);
+        fb_clear(UI_BG);
         draw_string12(4, 100, "SD INIT FAILED",
-                      COL_RED, COL_BLACK, 0, 0);
+                      COL_RED, UI_BG, 0, 0);
         fb_flush();
         return;
     }
     r = fat_mount();
     if (r != FAT_OK){
-        fb_clear(COL_BLACK);
+        fb_clear(UI_BG);
         draw_string12(4, 100, "SD MOUNT FAILED",
-                      COL_RED, COL_BLACK, 0, 0);
+                      COL_RED, UI_BG, 0, 0);
         fb_flush();
         return;
     }
@@ -202,7 +202,7 @@ void file_mgr(void)
         fm_refresh();
 
         draw_string8(4, 300, "NUMBER: SELECT",
-                     UI_TEXT, COL_BLACK, 0, 0);
+                     UI_TEXT, UI_BG, 0, 0);
 
         fb_flush();
 
@@ -222,19 +222,19 @@ void file_mgr(void)
         } else {
 
             /* Selected a file */
-            fb_clear(COL_BLACK);
+            fb_clear(UI_BG);
 
             draw_string12(4, 100, "SELECTED FILE:",
-                          COL_WHITE, COL_BLACK, 0, 0);
+                          COL_WHITE, UI_BG, 0, 0);
 
             draw_string12(4, 130, entries[selected].name,
-                          COL_WHITE, COL_BLACK, 0, 0);
+                          COL_WHITE, UI_BG, 0, 0);
 
             draw_string8(4, 160, "SIZE:",
-                         COL_WHITE, COL_BLACK, 0, 0);
+                         COL_WHITE, UI_BG, 0, 0);
 
             draw_int(50, 160, entries[selected].size,
-                     COL_WHITE, COL_BLACK);
+                     COL_WHITE, UI_BG);
 
             fb_flush();
 
@@ -249,10 +249,10 @@ void file_mgr(void)
 			if(has_ext(entries[selected].name,"BIN")){
 				char path[128];
 				make_path(path, current_path, entries[selected].name);
-				int size= load_file(path,0x00000000);
+				int size= load_file(path,0x00000400);
 				if(size>0){
-					fb_clear(COL_BLACK);
-					draw_string12(4,100,"Loaded file!",COL_WHITE,COL_BLACK,0,0);
+					fb_clear(UI_BG);
+					draw_string12(4,100,"Loaded file!",COL_WHITE,UI_BG,0,0);
 					fb_flush();
 				}
 		       }//0x002DA400-chip8 rom address
@@ -261,15 +261,16 @@ void file_mgr(void)
                                 make_path(path, current_path, entries[selected].name);
                                 int size= load_file(path,0x002DA400);
                                 if(size>0){
-                                        fb_clear(COL_BLACK);
-                                        draw_string12(4,100,"Loaded file!",COL_WHITE,COL_BLACK,0,0);
+                                        fb_clear(UI_BG);
+                                        draw_string12(4,100,"Loaded file!",COL_WHITE,UI_BG,0,0);
                                         fb_flush();
                                 }
 			}
 			else if (has_ext(entries[selected].name, "APP")) {
+				irq_disable();
     				char path[128];
-				fb_clear(COL_BLACK);
-				draw_string8(70,120,"Running App",UI_TEXT,COL_BLACK,0,0);
+				fb_clear(UI_BG);
+				draw_string8(70,120,"Running App",UI_TEXT,UI_BG,0,0);
     				fb_flush();
 				make_path(path, current_path, entries[selected].name);
 

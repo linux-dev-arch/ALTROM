@@ -76,6 +76,31 @@ static void shell_ls_entry(const fat_ent_t *entry)
 
     shell_write("\r\n");
 }
+/*
+static void shell_load_entry(const char *filename,uint32_t address) {
+    char path[FS_MAX_PATH];
+    fs_make_path(path, fs_cwd, filename);
+    fs_load_file(path,address);
+}
+*/
+
+int load_file(const char *path, uint32_t address)
+{
+    fat_file_t file;
+
+    if (fat_open(&file, path) != FAT_OK)
+        return -1;
+
+    uint32_t size = file.size;
+
+    int bytes = fat_read(&file, (void *)address, size);
+
+    if (bytes != (int)size)
+        return -2;
+
+    return size;
+}
+
 #endif
 static void shell_help(void)
 {
@@ -88,9 +113,13 @@ static void shell_help(void)
     shell_write("  poke       Write a byte to memory\r\n");
     shell_write("  ls         List current dir\r\n");
     shell_write("  cd         Change Dir\r\n");
-    shell_write("  pwd        print current working directory\r\n");
+    shell_write("  pwd        Print current working directory\r\n");
+    shell_write("  load       Loads a file into an address\r\n");
+    shell_write("  jump       Jumps to the given address\r\n");
+    shell_write("  wdt        Toggle Watchdog Timer");
     shell_write("  poweroff   Power off the device\r\n");
     shell_write("  about      ALTROM information\r\n");
+
 }
 
 static void shell_execute(char *line)
@@ -122,7 +151,6 @@ static void shell_execute(char *line)
 
     /* Preserve original arguments for echo and single-argument commands. */
     char *raw_args = args;
-
     char *argv[MAX_ARGS];
     int argc = parse_args(args, argv);
 
@@ -138,8 +166,9 @@ static void shell_execute(char *line)
     }
     else if (str_equal(cmd, "poweroff")) {
         shell_write("Powering off...\r\n");
+	delay_ms(500);
         Release_Battery_Power_Hold();
-        for (;;);
+        for (;;){}
     }
     else if (str_equal(cmd, "kp_led")) {
         if (argc == 1 && str_equal(argv[0], "on"))
@@ -179,6 +208,20 @@ static void shell_execute(char *line)
             }
         }
     }
+    else if (str_equal(cmd, "wdt")) {
+        if (argc != 1) {
+            shell_write("wdt <on|off>\r\n");
+        } else {
+            char *set = argv[0];
+            if (fs_str_equal(set,"on")) {
+                shell_write("WDT enabled\r\n");
+		watchdog_init(5);
+            } else {
+                shell_write("WDT disabled\r\n");
+		watchdog_disable();
+            }
+        }
+    }
 #ifdef SD_SUPPORT
     else if (str_equal(cmd, "ls")) {
         if (fs_list(shell_ls_entry) < 0)
@@ -196,7 +239,34 @@ static void shell_execute(char *line)
         shell_write(fs_getcwd());
         shell_write("\r\n");
     }
+    else if (str_equal(cmd, "load")) {
+    if (argc != 2) {
+        shell_write("Usage: load <filename> <address>\r\n");
+    } else {
+        char f_path[FS_MAX_PATH];
+
+        fs_make_path(f_path, fs_getcwd(), argv[0]);
+
+        int result = load_file(f_path,(uint32_t)parse_hex(argv[1]));
+
+        if (result < 0) {
+            shell_write("Failed to load file!\r\n");
+        } else {
+            shell_write("Loaded ");
+            shell_write(hex_str((uint32_t)result));
+            shell_write(" bytes\r\n");
+        }
+    }
+}
+
 #endif
+    else if(str_equal(cmd, "jump")){
+	if(argc!=1)
+      	    shell_write("jump <addr>\r\n");
+        else
+            //jump(parse_hex(argv[1]));
+            jump((uint32_t)parse_hex(argv[0]));
+    }
     else {
         shell_write("Unknown command: ");
         shell_write(cmd);

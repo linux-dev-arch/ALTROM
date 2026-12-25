@@ -3,6 +3,9 @@
 #include "watchdog.c"
 //#include "divmod.c"
 #include "init_hw.c"
+//#include "gpt.c"
+//#include "divmod.c"
+//#include "usb_driver.c"
 #include "helpers.c"
 #define SD_NO_TEST
 #define FAT_NO_UI
@@ -39,7 +42,7 @@ void entry_main(void){
 	//battery_init();
 	Force_Battery_Power_Hold();
 	if(!(KP_5==0)){return;}
-	int size = load_file("ALTROM.BIN", ALTROM_ENTRY);
+	int size = load_file("BOOT.BIN", ALTROM_ENTRY);
 	if (size > 0) {
     		void (*altrom_entry)(void) = (void (*)(void))ALTROM_ENTRY;
     		altrom_entry();

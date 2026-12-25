@@ -58,12 +58,12 @@
    REGISTER BITS
    ========================================================= */
 
-#define KEY_BBPU       0x4300
+//#define KEY_BBPU       0x4300
 
-#define PWREN          (1U << 0)
-#define BBPU           (1U << 2)
-#define AUTO           (1U << 3)
-#define CBUSY          (1U << 6)
+//#define PWREN          (1U << 0)
+//#define BBPU           (1U << 2)
+//#define AUTO           (1U << 3)
+//#define CBUSY          (1U << 6)
 
 #define ALSTA          (1U << 0)
 #define TCSTA          (1U << 1)
@@ -103,7 +103,7 @@
 #define PROT1          0x586A
 #define PROT2          0x9136
 
-#define WRTGR          (1U << 0)
+//#define WRTGR          (1U << 0)
 
 #define VBAT_LPSTA_RAW (1U << 0)
 #define LPEN(v)        (((v) & 0x03) << 1)
@@ -578,3 +578,6 @@ void RTC_Resume(void)
 {
     /* Reserved for future power-management integration. */
 }
+#define QI_PWRKEY_DEB     (1u << 15)
+
+static inline int pwrkey_pressed(void) { return !(STRUP_CON0 & QI_PWRKEY_DEB); }

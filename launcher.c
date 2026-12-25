@@ -2,6 +2,14 @@
 //#define UI_BG       0x10A2
 //#define UI_TEXT     0xEF1E
 //#define UI_ACCENT   0xB5BC
+static volatile uint32_t ticks100;
+bool KP_BL_TOGGLE=false;
+static void gpt1_isr(void)                /* the handler: no arguments, no return value */
+{
+        (void)GPT_STA;                        /* clear the timer's own flag */
+        usb_poll();
+}
+
 
 void sysinfo(void){
 	while(KP_LEFT){
@@ -17,6 +25,13 @@ void sysinfo(void){
 		draw_string8(10,40,"VOLTAGE:",UI_TEXT,UI_BG,0,0);
 		draw_int8(89,40,mv,UI_TEXT,UI_BG);
 		draw_string8(125,40,"mv",UI_TEXT,UI_BG,0,0);
+		draw_string8(10,55,"torch:",UI_TEXT,UI_BG,0,0);
+		if(torch_get()){
+			draw_string8(70,55,"ON",UI_TEXT,UI_BG,0,0);
+		}
+		else{
+			draw_string8(70,55,"OFF",UI_TEXT,UI_BG,0,0);
+		}
 		fb_flush();
 		watchdog_feed();
 	}
@@ -98,7 +113,16 @@ void launcher(void){
 	fat_mount();
 	fb_clear(UI_BG);
 	int selected=0;
+	irq_init();
+	GPT1_CON = 0; GPT1_PS = 0; GPT1_DAT = 16384 / 100;
+       irq_attach(IRQ_GPT, gpt1_isr, 0);     /* 2. register (0 = edge); this unmasks the source */
+       GPT1_CON = GPT_REPEAT | GPT_EN;       /* 3. start the peripheral */
+       irq_enable();
 	for(;;){
+		//GPT1_CON = 0; GPT1_PS = 0; GPT1_DAT = 16384 / 100;
+        	//irq_attach(IRQ_GPT, gpt1_isr, 0);     /* 2. register (0 = edge); this unmasks the source */
+        	//GPT1_CON = GPT_REPEAT | GPT_EN;       /* 3. start the peripheral */
+        	//irq_enable();
 		int chg = charger_connected();
 		if(chg)
 			charger_start();
@@ -109,19 +133,24 @@ void launcher(void){
 		if(!KP_CENTER_UP&&selected>0){
 			selected--;
 		}
+		if(!KP_STAR){
+			torch_toggle();
+			delay_ms(100);
+		}
 		if(!KP_CENTER_DOWN&&selected<(MENU_COUNT-1)){
 			selected++;
 		}
 		if(!KP_OK){
 			app[selected]();
 		}
-		if(!KP_HASH){
+		if(pwrkey_pressed()){
+			delay_ms(150);
 			backlight_off();
 			KP_BL=0;
 			for(;;){
-				delay_ms(300);
+				delay_ms(100);
 				watchdog_feed();
-				if(!KP_HASH){
+				if(pwrkey_pressed()){
 					KP_BL=3;
 					backlight(4);
 					delay_ms(200);

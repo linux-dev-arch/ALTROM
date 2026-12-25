@@ -267,9 +267,9 @@ void snake(void){
    CONFIGURATION
    ========================================================= */
 
-#define UI_BG       0x10A2
-#define UI_TEXT     0xEF1E
-#define UI_ACCENT   0xB5BC
+//#define UI_BG       0x10A2
+//#define UI_TEXT     0xEF1E
+//#define UI_ACCENT   0xB5BC
 
 #define FP_SCALE    1000
 #define FP_LIMIT    1000000L

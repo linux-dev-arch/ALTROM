@@ -3,13 +3,14 @@
 #include "watchdog.c"
 //#include "divmod.c"
 #include "init_hw.c"
+//#include "usb_driver.c"
+//#include "gpt.c"
 #include "helpers.c"
 #define SD_NO_TEST
 #define FAT_NO_UI
 #include "sd.c"
 #include "fat.c"
 //#include "battery.c"
-#include "gpt.c"
 #define ALTROM_ENTRY 0x70000000
 
 int load_file(const char *path, uint32_t address)
@@ -35,22 +36,18 @@ int load_file(const char *path, uint32_t address)
 void entry_main(void){
 	//init();
 	sd_init();
-	watchdog_disable();
 	fat_mount();
 	//battery_init();
 	//Force_Battery_Power_Hold();
-	int size = load_file("ALTROM.BIN", ALTROM_ENTRY);
+	int size = load_file("BOOT.BIN", ALTROM_ENTRY);
 	if (size > 0) {
+		watchdog_disable();
     		//void (*altrom_entry)(void) = (void (*)(void))ALTROM_ENTRY;
     		//altrom_entry();
 		jump(0x70000000);
 	}
 	else{
 		for(;;){
-			KP_BL=3;
-			delay_ms(100);
-			KP_BL=0;
-			delay_ms(100);
 		}
 	}
 }

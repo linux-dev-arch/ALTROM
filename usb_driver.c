@@ -329,3 +329,9 @@ int uart_read(char *buf, int max)
     buf[len] = '\0';
     return len;
 }
+void wait_poll(void){
+        while (usb_log_pending()) {
+                usb_poll();
+                watchdog_feed();
+        }
+}
