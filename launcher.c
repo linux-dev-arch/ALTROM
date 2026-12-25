@@ -1,4 +1,4 @@
-#define MENU_COUNT 7
+#define MENU_COUNT 6
 //#define UI_BG       0x10A2
 //#define UI_TEXT     0xEF1E
 //#define UI_ACCENT   0xB5BC
@@ -60,7 +60,6 @@ static const char *menu_items[MENU_COUNT] = {
     "File Manager",
     "Calculator",
     "Settings",
-    "Execute App",
     "Sysinfo",
     "About ALTROM",
     "Poweroff"
@@ -78,7 +77,6 @@ void (*app[])(void) = {
     file_mgr,
     calc,
     brightness_change,
-    exec_app,
     sysinfo,
     about_altrom,
     poweroff

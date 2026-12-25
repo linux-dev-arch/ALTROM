@@ -249,11 +249,12 @@ void file_mgr(void)
 			if(has_ext(entries[selected].name,"BIN")){
 				char path[128];
 				make_path(path, current_path, entries[selected].name);
-				int size= load_file(path,0x00000400);
+				int size= load_file(path,0x00001000);
 				if(size>0){
 					fb_clear(UI_BG);
-					draw_string12(4,100,"Loaded file!",COL_WHITE,UI_BG,0,0);
+					draw_string12(4,100,"Loaded bin!",COL_WHITE,UI_BG,0,0);
 					fb_flush();
+					jump(0x1000);
 				}
 		       }//0x002DA400-chip8 rom address
 			else if(has_ext(entries[selected].name,"CH8")){

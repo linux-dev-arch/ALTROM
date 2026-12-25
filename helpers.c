@@ -47,7 +47,7 @@ void jump(uint32_t addr)
     );
 }
 void exec_app(){
-	jump(0x00000400);//1kb
+	jump(0x00001000);//16kb
 }
 void PMU_DisableUSBDLMode(void)
 {
